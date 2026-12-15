@@ -286,12 +286,14 @@ test("the panel links to the map and cache editors on this worktree's client por
   assert.equal(catalog.status, 200);
   assert.equal(catalog.json.mapEditorUrl, "http://localhost:3103/?edit=1");
   assert.equal(catalog.json.cacheEditorUrl, "http://localhost:3103/?cache=1");
+  assert.equal(catalog.json.particleStudioUrl, "http://localhost:3103/?particles=1");
   assert.deepEqual(catalog.json.toolLinks, [], "no plugin means no extra shortcuts");
 
   const page = await request(port, { path: "/", headers: auth });
   assert.equal(page.status, 200);
   assert.match(page.text, /id="map-editor-link" class="tool-link"/);
   assert.match(page.text, /id="cache-editor-link" class="tool-link"/);
+  assert.match(page.text, /id="particle-studio-link" class="tool-link"/);
   // Hidden until the catalog says which links work here.
   assert.match(page.text, /<nav id="tool-group" class="tool-group" aria-label="Tools" hidden>/);
   assert.match(page.text, /<div class="tool-group-label">Tools<\/div>/);

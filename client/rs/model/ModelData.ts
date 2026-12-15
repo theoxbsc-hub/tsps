@@ -8,6 +8,7 @@ import { Model } from "./Model";
 import { LegacyModelLoader, LegacyModelMetadata } from "./ModelLoader";
 import { computeTextureCoords } from "./TextureMapper";
 import { VertexNormal } from "./VertexNormal";
+import type { ResolvedParticleEmitter } from "../../render/particles/ParticleEmitterSampler";
 
 export class ModelData extends Entity {
     private static mergeModelNormalsCount: number = 0;
@@ -65,6 +66,11 @@ export class ModelData extends Entity {
     vertexSkins?: Int32Array;
     faceSkins?: Int32Array;
 
+    /** Vertex-pinned particle emitters (merged vertex indices), carried to the lit Model. */
+    particleEmitters?: ResolvedParticleEmitter[];
+    /** During `merge` with `vertexMapsOut`: the current source model's vertex -> merged index map. */
+    private mergeVertexMap?: Int32Array;
+
     vertexLabels!: Int32Array[];
     faceLabels!: Int32Array[];
 
@@ -94,11 +100,17 @@ export class ModelData extends Entity {
     /**
      * Merges `models`, keeping their face order. Vertices at the same position are shared, and the
      * first model to add one decides its animation label. `vertexOrder` (default: `models`) lists
-     * the same models in the order they claim vertices.
+     * the same models in the order they claim vertices. `vertexMapsOut`, when given, receives each
+     * source model's map of its vertex indices to merged indices (-1 = not used by any face).
      */
-    static merge(models: ModelData[], count: number, vertexOrder?: ModelData[]): ModelData {
+    static merge(
+        models: ModelData[],
+        count: number,
+        vertexOrder?: ModelData[],
+        vertexMapsOut?: Map<ModelData, Int32Array>,
+    ): ModelData {
         const model = new ModelData();
-        model.merge(models, count, vertexOrder);
+        model.merge(models, count, vertexOrder, vertexMapsOut);
         return model;
     }
 
@@ -324,7 +336,12 @@ export class ModelData extends Entity {
         ModelData.mergeNormals(this, entity, offsetX, offsetY, offsetZ, hideOccluded);
     }
 
-    merge(models: ModelData[], count: number, vertexOrder?: ModelData[]): void {
+    merge(
+        models: ModelData[],
+        count: number,
+        vertexOrder?: ModelData[],
+        vertexMapsOut?: Map<ModelData, Int32Array>,
+    ): void {
         this.version = 12;
         this.verticesCount = 0;
         this.faceCount = 0;
@@ -422,13 +439,17 @@ export class ModelData extends Entity {
         this.faceCount = 0;
         this.textureFaceCount = 0;
 
-        for (const model of vertexOrder ?? []) this.claimVertices(model);
+        for (const model of vertexOrder ?? []) {
+            if (vertexMapsOut) this.mergeVertexMap = ModelData.vertexMapFor(vertexMapsOut, model);
+            this.claimVertices(model);
+        }
 
         for (let i = 0; i < count; i++) {
             const model = models[i];
             if (!model) {
                 continue;
             }
+            if (vertexMapsOut) this.mergeVertexMap = ModelData.vertexMapFor(vertexMapsOut, model);
             for (let f = 0; f < model.faceCount; f++) {
                 if (hasRenderTypes && model.faceRenderTypes && this.faceRenderTypes) {
                     this.faceRenderTypes[this.faceCount] = model.faceRenderTypes[f];
@@ -517,6 +538,16 @@ export class ModelData extends Entity {
         }
         // TODO: this is different in rs2
         this.usedVertexCount = this.verticesCount;
+        this.mergeVertexMap = undefined;
+    }
+
+    private static vertexMapFor(maps: Map<ModelData, Int32Array>, model: ModelData): Int32Array {
+        let map = maps.get(model);
+        if (!map) {
+            map = new Int32Array(model.verticesCount).fill(-1);
+            maps.set(model, map);
+        }
+        return map;
     }
 
     /** Adds the vertices `model`'s faces use, ahead of the faces themselves. */
@@ -575,6 +606,9 @@ export class ModelData extends Entity {
             newVertexCount = this.verticesCount++;
         }
 
+        if (this.mergeVertexMap && index >= 0 && index < this.mergeVertexMap.length) {
+            this.mergeVertexMap[index] = newVertexCount;
+        }
         return newVertexCount;
     }
 
@@ -3131,6 +3165,7 @@ export class ModelData extends Entity {
         model.textureTransV = this.textureTransV;
         model.animMayaGroups = this.animMayaGroups;
         model.animMayaScales = this.animMayaScales;
+        model.particleEmitters = this.particleEmitters;
         return model;
     }
 }

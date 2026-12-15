@@ -276,6 +276,11 @@
         <span>Cache editor</span>
         <svg class="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
       </a>
+      <a id="particle-studio-link" class="tool-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 11.6 8a2 2 0 0 0 1.2 1.2L17.5 11l-4.7 1.8a2 2 0 0 0-1.2 1.2L10 18.5 8.4 14a2 2 0 0 0-1.2-1.2L2.5 11l4.7-1.8A2 2 0 0 0 8.4 8L10 3.5Z"/><path d="M18.5 3v4M16.5 5h4M18 16.5v3M16.5 18h3"/></svg>
+        <span>Particle studio</span>
+        <svg class="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+      </a>
       <div id="plugin-tool-links"></div>
     </nav>
   </aside>
@@ -542,6 +547,8 @@
     var catalog = state.data.catalog;
     var mapEditorShown = updateToolLink("map-editor-link", state.data.mapEditorUrl, "edit");
     var cacheEditorShown = updateToolLink("cache-editor-link", state.data.cacheEditorUrl, "cache");
+    // Same client and same visibility as the cache editor link.
+    updateToolLink("particle-studio-link", state.data.particleStudioUrl, "particles");
     var pluginToolsShown = updatePluginToolLinks(state.data.toolLinks);
     document.getElementById("tool-group").hidden = !mapEditorShown && !cacheEditorShown && !pluginToolsShown;
     var settings = document.getElementById("settings-fields");

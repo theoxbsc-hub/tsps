@@ -26,6 +26,8 @@ import type { LoginStretch } from "../login/renderer/types";
 import type { WebGLOsrsRendererHost } from "../../render/render/hostInterface";
 import type { OverheadTextEntry } from "../../ui/devoverlay/Overlay";
 import type { GpuSettings } from "./gpu/GpuPlugin";
+import { DEFAULT_PARTICLE_SETTINGS } from "../../render/particles/ParticleSystem";
+import type { ParticleRenderSettings } from "./particles/ParticlesPlugin";
 import type { CosmeticNpc, ScenerySettings } from "./ScenePresentation";
 import type { RoofCutawayContext, RoofTile } from "../roof/RoofVisibility";
 import type { HdOptions } from "./hd/HdConfig";
@@ -386,6 +388,8 @@ export interface ClientPlugin {
     smoothsNpcs?(): boolean;
     smoothsNpc?(npcTypeId: number, seqId: number, action: boolean): boolean;
     smoothsGraphics?(): boolean;
+    /** Item particle settings, read by both renderers every frame (first answer wins). */
+    particleSettings?(): ParticleRenderSettings;
     /** Scales the fixed gameframe to fill the window (first answer wins). */
     fixedStretch?(bufW: number, bufH: number, minScale: number): FixedStretch | null;
     /** Scales resizable mode's interface on top of interface scaling. */
@@ -778,6 +782,11 @@ export class ClientPluginManager {
     smoothsGraphics(): boolean {
         for (const plugin of this.implementing("smoothsGraphics")) if (plugin.smoothsGraphics!()) return true;
         return false;
+    }
+
+    particleSettings(): Readonly<ParticleRenderSettings> {
+        for (const plugin of this.implementing("particleSettings")) return plugin.particleSettings!();
+        return DEFAULT_PARTICLE_SETTINGS;
     }
 
     fixedStretch(bufW: number, bufH: number, minScale: number): FixedStretch | null {

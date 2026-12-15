@@ -1,5 +1,12 @@
 import { IdkTypeLoader } from "../idktype/IdkTypeLoader";
 import { GearVisualRegistry } from "../../../custom/items/GearVisualRegistry";
+import { getRevision as getParticleRevision } from "../../../custom/particles/particleRegistry";
+
+/** Particle profile edits rebuild player models (their emitters resolve at build time). */
+function particleKeySuffix(): string {
+    const revision = getParticleRevision();
+    return revision > 0 ? `|p${revision}` : "";
+}
 
 export enum Gender {
     MALE = 0,
@@ -109,7 +116,7 @@ export class PlayerAppearance {
 
     getCacheKey(): string {
         const [lo, hi] = this.getHashLanes(HASH_SCRATCH);
-        return `${hi.toString(36)}.${lo.toString(36)}|${this.getEquipKey()}|${this.firstPersonArmsOnly ? "first-person" : "full"}${this.npcTransformationId<0?GearVisualRegistry.appearanceKey(this.equip,this.visualClockKey):''}`;
+        return `${hi.toString(36)}.${lo.toString(36)}|${this.getEquipKey()}|${this.firstPersonArmsOnly ? "first-person" : "full"}${this.npcTransformationId<0?GearVisualRegistry.appearanceKey(this.equip,this.visualClockKey):''}${particleKeySuffix()}`;
     }
 
     static defaultMale(idkLoader: IdkTypeLoader): PlayerAppearance {

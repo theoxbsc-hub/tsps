@@ -205,6 +205,8 @@ import { RENDER_CONSTANTS } from "../constants";
 const SCENE_PREVIEW_HALF_TILES = MapManager.SCENE_STREAM_HALF_TILES;
 const WELCOME_SCREEN_GROUP_ID = 378;
 
+let particleDrawWarned = false;
+
 export function render(host: WebGLOsrsRendererHost, time: number, deltaTime: number, resized: boolean): void {
         GearVisualRegistry.setTime(time);
 
@@ -784,6 +786,18 @@ export function render(host: WebGLOsrsRendererHost, time: number, deltaTime: num
             passStartIndices = host._frameIndices;
             passStartBatches = host._frameBatches;
             host.renderTransparentPlayerPass(playerDataTextureIndex, playerDataTexture);
+            try {
+                host.renderParticles(camera, deltaTime);
+            } catch (error) {
+                if (!particleDrawWarned) console.warn("[particles] WebGL draw failed", error);
+                particleDrawWarned = true;
+            }
+            try {
+                host.renderParticles(camera, deltaTime);
+            } catch (error) {
+                if (!particleDrawWarned) console.warn("[particles] WebGL draw failed", error);
+                particleDrawWarned = true;
+            }
             transparentPlayerIndices = Math.max(0, host._frameIndices - passStartIndices);
             transparentPlayerBatches = Math.max(0, host._frameBatches - passStartBatches);
             profiler.endPhase();

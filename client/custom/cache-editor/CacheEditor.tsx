@@ -806,6 +806,14 @@ export function CacheEditor({ client }: { client?: OsrsClient }) {
                     <span className="cache-editor-connection-dot" />
                     {contentBase ? "Client endpoint configured" : "Waiting for client"}
                 </div>
+                <button
+                    type="button"
+                    title="Open the item particle editor in a new tab"
+                    onClick={() => window.open("?particles=1", "_blank", "noopener")}
+                    style={{ flex: "none", padding: "6px 12px", cursor: "pointer", background: "transparent", color: "#c4bfb2", border: "1px solid #caa95e42", borderRadius: 5, font: "inherit", fontSize: 12, whiteSpace: "nowrap" }}
+                >
+                    Particle Studio
+                </button>
             </header>
             <div className="cache-editor-sidebar" style={styles.side}>
                 <div className="cache-editor-mode-tabs" role="tablist" aria-label="Cache editor sections" style={styles.bar}>

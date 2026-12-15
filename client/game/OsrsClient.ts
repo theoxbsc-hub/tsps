@@ -24,6 +24,7 @@ import {
     viewDistanceChosen,
 } from "./settings/allSettingsClient";
 import { GearTextureLoader } from "../custom/items/GearTextureLoader";
+import { loadParticles } from "../custom/particles/particleRegistry";
 import { subscribePluginMessages } from '../network/serverConnection/domain/pluginMessages';
 import { receiveActorVisual } from '../render/gfx/ActorVisuals';
 import { AGILITY_HELPER_HIGHLIGHT_OBSTACLES_ENABLED, HELPER_AGILITY_HIGHLIGHTED_COURSE } from "@runelite/api/gameval/VarbitID";
@@ -7293,6 +7294,9 @@ export class OsrsClient {
 
         this.loadedCache = cache;
         this.clientScripts.clear();
+        // Item particle profiles: player models built before they land are rebuilt (the
+        // particle revision is part of the appearance cache key); Studio saves hot-reload.
+        void loadParticles();
 
         const presence = cache.sparse ? new PresenceBitset(cache.sparse.presenceBits) : undefined;
         this.cacheSystem = CacheSystem.fromFiles(cache.info, cache.files, [], presence, cache.sparse?.dat2);

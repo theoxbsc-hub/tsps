@@ -1293,6 +1293,7 @@ export class WebGPURenderer extends GameRenderer<WebGPUMapSquare> {
             }
             this.overlays?.drawGroundItems(pass);
             this.actors?.drawAlpha(pass);
+            this.actors?.drawParticles(pass);
             this.overlays?.drawWorld(pass);
             this.editorOverlays.draw(pass, this.frameScenery);
         }

@@ -13,9 +13,12 @@ const path = require("node:path");
 const Document = require("./Document.CacheEditor.cjs");
 const Assets = require("./Assets.CacheEditor.cjs");
 const { createExtract } = require("./Extract.CacheEditor.cjs");
+const Particles = require("../particles/Particles.Store.cjs");
 
 /** Upload bodies: an animation folder is up to 1 MiB of files, as base64 in JSON. */
 const UPLOAD_LIMIT = 3 * 1024 * 1024;
+/** A whole particle document. */
+const PARTICLES_LIMIT = 2 * 1024 * 1024;
 
 function createAuthoring(core, root) {
   const snapshot = () => Document.snapshot(root);
@@ -104,6 +107,12 @@ function createAuthoring(core, root) {
       if (route === "/animation-bodies") {
         if (request.method !== "GET") return notAllowed();
         return send(await extract.bodies(query.get("id")));
+      }
+      // Item particle profiles (Particle Studio): GET reads the document, POST validates and replaces it.
+      if (route === "/particles") {
+        if (request.method === "GET") return send(Particles.snapshot(root));
+        if (request.method !== "POST") return notAllowed();
+        return send(Particles.write(root, await bodyOf(request, PARTICLES_LIMIT)));
       }
       if (route !== "/definitions") {
         response.writeHead(404);

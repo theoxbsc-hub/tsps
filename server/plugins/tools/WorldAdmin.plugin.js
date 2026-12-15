@@ -145,6 +145,7 @@ function catalogAction() {
       catalog: pluginApi.core.WorldConfigCatalog.build(PLUGIN_DIRECTORY, layers),
       layers: layerSummary(layers),
       cacheEditorUrl: clientToolUrl("cache"),
+      particleStudioUrl: clientToolUrl("particles"),
       mapEditorUrl: clientToolUrl("edit"),
       toolLinks: pluginTools(),
       mode: restartMode(),

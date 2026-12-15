@@ -55,6 +55,12 @@ import {
     updateDeckNpcClientAnimations,
 } from "./actorPacking";
 import { PlayerPoseGeometry, type PosedActorGeometry } from "./actorPlayers";
+import { playerFootprint } from "../../../game/scene/ActorFootprint";
+import { PlayerParticleEmission, type EmitterPlacement } from "../../particles/ParticleEmitterSampler";
+import { DEFAULT_PARTICLE_SETTINGS } from "../../particles/ParticleSystem";
+import { WebGPUParticleRenderer } from "../../particles/WebGPUParticleRenderer";
+import type { ParticleRenderSettings } from "../../../game/plugins/particles/ParticlesPlugin";
+import type { Model } from "../../../rs/model/Model";
 import { NpcPoseGeometry } from "./actorNpcs";
 import { DynamicNpcAnimLoader, type NpcFrameRequest } from "../../npc/DynamicNpcAnimLoader";
 import { AsyncNpcPoseCache } from "../../npc/AsyncNpcPoseCache";
@@ -124,6 +130,13 @@ export class WebGPUActors {
     private priorityGeometry?: ActorGeometryCache;
     private gfx?: ActorGfxRuntime;
     private playerPose?: PlayerPoseGeometry;
+    /** Vertex-pinned player particles; created on the first emitting player. */
+    private particles?: WebGPUParticleRenderer;
+    private readonly particleEmission = new PlayerParticleEmission();
+    private readonly particlePlacement: EmitterPlacement = { x: 0, z: 0, rotation: 0, groundY: 0, modelYOffset: 0, elevation: 0 };
+    private particleDeltaSec = 0;
+    /** Item Particles settings read at the start of this frame's update. */
+    private particleSettings: Readonly<ParticleRenderSettings> = DEFAULT_PARTICLE_SETTINGS;
     private dynamicNpcLoader?: DynamicNpcAnimLoader;
     private npcPose?: NpcPoseGeometry;
     private asyncNpcPoses?: AsyncNpcPoseCache;
@@ -474,6 +487,18 @@ export class WebGPUActors {
         const deltaSec =
             this.lastUpdateTimeSec >= 0 ? Math.min(1, Math.max(0, timeSec - this.lastUpdateTimeSec)) : 0;
         this.lastUpdateTimeSec = timeSec;
+        // Particles age before this frame's emission (the WebGL order: step, emit, draw).
+        this.particleDeltaSec = deltaSec;
+        // Item Particles plugin, read live: off clears everything and skips emit and draw.
+        const particleSettings = (this.particleSettings = client.clientPlugins?.particleSettings?.() ?? DEFAULT_PARTICLE_SETTINGS);
+        if (!particleSettings.enabled) {
+            if (this.particles && this.particles.system.count > 0) {
+                this.particles.system.clear();
+                this.particleEmission.clear();
+            }
+        } else {
+            this.particles?.system.step(deltaSec);
+        }
 
         // Same order as the WebGL frame: projectiles advance before actor data is packed;
         // GfxManager.update() runs once per frame, and NPC animation tracks step on client
@@ -544,6 +569,7 @@ export class WebGPUActors {
             this.packCosmeticNpc(state, map, npc);
         }
         for (const state of this.frameMaps) state.uniforms.flush();
+        if (this.particles && particleSettings.enabled) this.particleEmission.finishFrame(this.particles.system);
 
         // Zero the padding texels so stale actors from previous frames never leak in.
         const rows = Math.max(1, Math.ceil((writer.count * 2) / 16));
@@ -565,6 +591,19 @@ export class WebGPUActors {
     drawAlpha(pass: GPURenderPassEncoder): void {
         this.draw(pass, true, false);
     }
+
+    /** Vertex-pinned player particles, after the alpha actors (depth tested, no depth writes). */
+    drawParticles(pass: GPURenderPassEncoder): void {
+        // A particle fault must never take down the world pass; warn once and carry on.
+        try {
+            if (!this.particleSettings.enabled) return;
+            this.particles?.draw(pass, this.renderer.osrsClient.camera.viewMatrix as ArrayLike<number>);
+        } catch (error) {
+            if (!this.particleDrawWarned) console.warn("[particles] WebGPU draw failed", error);
+            this.particleDrawWarned = true;
+        }
+    }
+    private particleDrawWarned = false;
 
     /**
      * Replays this frame's actor draws through the scene extension's depth pipelines, opaque
@@ -880,6 +919,9 @@ export class WebGPUActors {
         this.baseModules.fill(undefined);
         this.playerPose?.clear();
         this.playerPose = undefined;
+        this.particles?.dispose();
+        this.particles = undefined;
+        this.particleEmission.clear();
         this.geometry?.destroy();
         this.geometry = undefined;
         this.priorityGeometry?.destroy();
@@ -1178,6 +1220,7 @@ export class WebGPUActors {
             }
             if (!posed) continue;
             if (posed.logicalHeight !== undefined) client.playerEcs.setAnimatedHeight(pid, posed.logicalHeight);
+            if (posed.particleBase) this.emitPlayerParticles(pid, posed, posed.particleBase);
             const timeLoaded = map.timeLoaded;
             const passes: [GpuGeometry | undefined, ActorDrawItem[], ScenePipeline][] = [
                 [
@@ -1203,6 +1246,45 @@ export class WebGPUActors {
                 });
             }
         }
+    }
+
+    /**
+     * Emits one drawn player's vertex-pinned particles, placed as actor.wgsl places the player:
+     * rotation, footprint ground height, PLAYER_MODEL_Y_OFFSET. Deck players are skipped.
+     */
+    private emitPlayerParticles(pid: number, posed: PosedActorGeometry, base: Model): void {
+        const emitters = base.particleEmitters;
+        const world = this.world;
+        const settings = this.particleSettings;
+        if (!emitters?.length || !world || !settings.enabled) return;
+        const client = this.renderer.osrsClient;
+        const pe = client.playerEcs;
+        if ((pe.getWorldViewId(pid) | 0) >= 0) return;
+        const serverId = pe.getServerIdForIndex(pid);
+        if (serverId === undefined) return;
+        const isSelf = serverId === (client.controlledPlayerServerId | 0);
+        if (!(isSelf ? settings.showSelf : settings.showOtherPlayers)) return;
+        const particles = (this.particles ??= new WebGPUParticleRenderer(this.renderer.device, this.renderer.format, world));
+        const placement = this.particlePlacement;
+        placement.x = pe.getX(pid) | 0;
+        placement.z = pe.getY(pid) | 0;
+        placement.rotation = pe.getRotation(pid) & 2047;
+        placement.groundY = this.renderer.interactionHost.getMinTileHeightInRadius(
+            placement.x / 128,
+            placement.z / 128,
+            pe.getLevel(pid) | 0,
+            playerFootprint(pe, pid),
+        );
+        placement.modelYOffset = PLAYER_MODEL_Y_OFFSET;
+        placement.elevation = 0;
+        this.particleEmission.emit(
+            particles.system,
+            serverId,
+            { emitters, restModel: base, matrices: posed.matrices, localPoints: posed.particleLocal },
+            placement,
+            this.particleDeltaSec,
+            settings.qualityScale,
+        );
     }
 
     /**

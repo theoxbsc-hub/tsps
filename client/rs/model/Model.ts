@@ -3,6 +3,7 @@ import { mat4, vec3 } from "gl-matrix";
 import { COSINE, SINE } from "../MathConstants";
 import { Entity } from "../scene/entity/Entity";
 import { ModelData } from "./ModelData";
+import type { ResolvedParticleEmitter } from "../../render/particles/ParticleEmitterSampler";
 import { SeqBase } from "./seq/SeqBase";
 import { SeqFrame } from "./seq/SeqFrame";
 import { SeqTransformType } from "./seq/SeqTransformType";
@@ -138,6 +139,12 @@ export class Model extends Entity {
 
     animMayaGroups!: Int32Array[];
     animMayaScales!: Int32Array[];
+
+    /**
+     * Vertex-pinned particle emitters (indices into this model's vertices). Carried by
+     * `copyAnimated`; `copy`/`merge` re-index vertices, so they drop it.
+     */
+    particleEmitters?: ResolvedParticleEmitter[];
 
     isClickable: boolean;
 

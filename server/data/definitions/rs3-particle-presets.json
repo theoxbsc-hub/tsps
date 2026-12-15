@@ -1,0 +1,2517 @@
+{
+ "version": 1,
+ "sourceBuild": 952,
+ "source": "OpenRS2 runescape cache 2802",
+ "emittersDecoded": 4521,
+ "effectorsDecoded": 57,
+ "conversion": {
+  "coordinates": "NXT model units are 512 per tile with Y up; OSRS model units are 128 per tile with Y down, so osrs = (x/4, -y/4, z/4).",
+  "lifetime": "RS3 lifetime is in 20 ms client cycles.",
+  "speed": "RS3 speed/endSpeed are fixed point (value / 2^20) in RS3 units per ms; 512 units = 1 tile.",
+  "direction": "Particles leave along the emitter triangle's normal; angleV (2048 = 360 deg) is the angle away from the normal and angleH the turn around it; each min/max pair is read as an unordered range. The spread of those directions over every triangle becomes velocity + velocitySpread.",
+  "gravity": "Directional effectors (type 2) add their Y vector / 512 as tiles/s^2 (RS3 particle space is Y down, like ours), then are damped x0.15 into [-0.45, 0.45] so cape motes settle instead of slamming into the floor; flame looks get -0.3 of buoyancy.",
+  "drag": "When endSpeed is below the start speed, rs3Drag = ln(start/end) / lifetime; cape drag = 1.2 + 0.4 * rs3Drag (+0.5 for smoke) in [1.2, 2.2], so idle particles linger at the hem.",
+  "calm": "Cape velocity is facing-relative (+Z = behind the wearer). Sideways X is zeroed; the RMS horizontal RS3 speed becomes a backward drift 0.03..0.10 tiles/s and the horizontal spread 0.05..0.14; vertical velocity is halved into [-0.35, 0.25] with spread at most 0.2.",
+  "size": "RS3 particle size maps 1:1 to OSRS model units; endSize/size gives growthPct.",
+  "rate": "RS3 rate is particles per second per emitter triangle; ratePerSec is that times the triangle count.",
+  "colour": "Average of the two ARGB start colours; alpha becomes opacity; the end colour (op 18) becomes endColor; 100 - alphaFadePct becomes fadeStartPct.",
+  "look": "Shape and blend mode are chosen from the colour and motion (RS3 textures are not decoded): dark, grey colours use alpha-blended smoke; small long-lived glints use stars; fast small particles use sparks. TokHaar / Igneous capes use flames (sparks become embers); Necromancy, Slayer, Prayer and Divination use wisps.",
+  "trail": "trailPerTile = 12 + 12 * min(1, (ratePerSec / size) / 16): calm when standing, a dense trail when running."
+ },
+ "skipped": [
+  {
+   "rs3ItemId": 52501,
+   "name": "Igneous Kal-Ket",
+   "reason": "worn models carry no particle emitters"
+  },
+  {
+   "rs3ItemId": 20767,
+   "name": "Max cape",
+   "reason": "worn models carry no particle emitters"
+  }
+ ],
+ "presets": [
+  {
+   "id": "rs3-completionist-cape",
+   "name": "Completionist cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 20769,
+   "rs3ItemName": "Completionist cape",
+   "rs3EmitterIds": [
+    403
+   ],
+   "rs3Models": {
+    "male": [
+     65297
+    ],
+    "female": [
+     65316
+    ]
+   },
+   "layers": [
+    {
+     "name": "Completionist cape - emitter 403",
+     "rs3EmitterId": 403,
+     "rs3Triangles": 7,
+     "color": "#e6e6e6",
+     "colorOverLife": true,
+     "endColor": "#ffffff",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 178,
+     "trailPerTile": 24,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.217,
+      0.06
+     ],
+     "velocitySpread": [
+      0.097,
+      0.042,
+      0.097
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-trimmed-completionist-cape",
+   "name": "Trimmed completionist cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 20771,
+   "rs3ItemName": "Completionist cape (t)",
+   "rs3EmitterIds": [
+    404
+   ],
+   "rs3Models": {
+    "male": [
+     65295
+    ],
+    "female": [
+     65328
+    ]
+   },
+   "layers": [
+    {
+     "name": "Trimmed completionist cape - emitter 404",
+     "rs3EmitterId": 404,
+     "rs3Triangles": 7,
+     "color": "#ff991a",
+     "colorOverLife": true,
+     "endColor": "#f9be2e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 178,
+     "trailPerTile": 24,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.244,
+      0.033
+     ],
+     "velocitySpread": [
+      0.053,
+      0.0,
+      0.053
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-master-completionist-cape",
+   "name": "Master completionist cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 53857,
+   "rs3ItemName": "Master completionist cape",
+   "rs3EmitterIds": [
+    4309,
+    4310,
+    4311,
+    4312
+   ],
+   "rs3Models": {
+    "male": [
+     120960,
+     120958
+    ],
+    "female": [
+     120960,
+     120958
+    ]
+   },
+   "layers": [
+    {
+     "name": "Master completionist cape - emitter 4312",
+     "rs3EmitterId": 4312,
+     "rs3Triangles": 6,
+     "color": "#f8f7f7",
+     "colorOverLife": false,
+     "endColor": "#f8f7f7",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 153,
+     "trailPerTile": 22,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Master completionist cape - emitter 4310",
+     "rs3EmitterId": 4310,
+     "rs3Triangles": 4,
+     "color": "#05238f",
+     "colorOverLife": false,
+     "endColor": "#05238f",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Master completionist cape - emitter 4311",
+     "rs3EmitterId": 4311,
+     "rs3Triangles": 4,
+     "color": "#1a5603",
+     "colorOverLife": false,
+     "endColor": "#1a5603",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Master completionist cape - emitter 4309",
+     "rs3EmitterId": 4309,
+     "rs3Triangles": 4,
+     "color": "#860a06",
+     "colorOverLife": false,
+     "endColor": "#860a06",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 95,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-trimmed-master-completionist-cape",
+   "name": "Trimmed master completionist cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 53860,
+   "rs3ItemName": "Master completionist cape (t)",
+   "rs3EmitterIds": [
+    404,
+    4309,
+    4310,
+    4311
+   ],
+   "rs3Models": {
+    "male": [
+     120962,
+     120957
+    ],
+    "female": [
+     120962,
+     120957
+    ]
+   },
+   "layers": [
+    {
+     "name": "Trimmed master completionist cape - emitter 404",
+     "rs3EmitterId": 404,
+     "rs3Triangles": 6,
+     "color": "#ff991a",
+     "colorOverLife": true,
+     "endColor": "#f9be2e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 153,
+     "trailPerTile": 22,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Trimmed master completionist cape - emitter 4310",
+     "rs3EmitterId": 4310,
+     "rs3Triangles": 4,
+     "color": "#05238f",
+     "colorOverLife": false,
+     "endColor": "#05238f",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Trimmed master completionist cape - emitter 4311",
+     "rs3EmitterId": 4311,
+     "rs3Triangles": 4,
+     "color": "#1a5603",
+     "colorOverLife": false,
+     "endColor": "#1a5603",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Trimmed master completionist cape - emitter 4309",
+     "rs3EmitterId": 4309,
+     "rs3Triangles": 4,
+     "color": "#860a06",
+     "colorOverLife": false,
+     "endColor": "#860a06",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 95,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 102,
+     "trailPerTile": 19,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-master-max-cape",
+   "name": "Master max cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 53863,
+   "rs3ItemName": "Master max cape",
+   "rs3EmitterIds": [
+    4309,
+    4310,
+    4311
+   ],
+   "rs3Models": {
+    "male": [
+     132188,
+     132184
+    ],
+    "female": [
+     132188,
+     132184
+    ]
+   },
+   "layers": [
+    {
+     "name": "Master max cape - emitter 4310",
+     "rs3EmitterId": 4310,
+     "rs3Triangles": 2,
+     "color": "#05238f",
+     "colorOverLife": false,
+     "endColor": "#05238f",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 51,
+     "trailPerTile": 15,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Master max cape - emitter 4311",
+     "rs3EmitterId": 4311,
+     "rs3Triangles": 2,
+     "color": "#1a5603",
+     "colorOverLife": false,
+     "endColor": "#1a5603",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 60,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 51,
+     "trailPerTile": 15,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    },
+    {
+     "name": "Master max cape - emitter 4309",
+     "rs3EmitterId": 4309,
+     "rs3Triangles": 2,
+     "color": "#860a06",
+     "colorOverLife": false,
+     "endColor": "#860a06",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "star",
+     "blendMode": "additive",
+     "opacity": 95,
+     "size": 11.0,
+     "sizeJitter": 17,
+     "growthPct": 9,
+     "ratePerSec": 51,
+     "trailPerTile": 15,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.009,
+      0.098
+     ],
+     "velocitySpread": [
+      0.051,
+      0.007,
+      0.051
+     ],
+     "gravity": 0.29,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-master-quest-cape",
+   "name": "Master quest cape",
+   "category": "RS3 Cape",
+   "rs3ItemId": 36166,
+   "rs3ItemName": "Master quest cape",
+   "rs3EmitterIds": [
+    1777
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95599
+    ],
+    "female": [
+     95609,
+     95606,
+     95599
+    ]
+   },
+   "layers": [
+    {
+     "name": "Master quest cape - emitter 1777",
+     "rs3EmitterId": 1777,
+     "rs3Triangles": 3,
+     "color": "#649ca6",
+     "colorOverLife": true,
+     "endColor": "#277785",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-attack-cape",
+   "name": "120 Attack (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31268,
+   "rs3ItemName": "Attack master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Attack (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-strength-cape",
+   "name": "120 Strength (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31269,
+   "rs3ItemName": "Strength master cape",
+   "rs3EmitterIds": [
+    1775
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95598
+    ],
+    "female": [
+     95609,
+     95606,
+     95598
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Strength (master cape) - emitter 1775",
+     "rs3EmitterId": 1775,
+     "rs3Triangles": 3,
+     "color": "#891212",
+     "colorOverLife": true,
+     "endColor": "#5c0e0e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-defence-cape",
+   "name": "120 Defence (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31270,
+   "rs3ItemName": "Defence master cape",
+   "rs3EmitterIds": [
+    1779
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95612
+    ],
+    "female": [
+     95609,
+     95606,
+     95612
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Defence (master cape) - emitter 1779",
+     "rs3EmitterId": 1779,
+     "rs3Triangles": 3,
+     "color": "#dedeba",
+     "colorOverLife": true,
+     "endColor": "#9c9c78",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 225,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-ranged-cape",
+   "name": "120 Ranged (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31271,
+   "rs3ItemName": "Ranged master cape",
+   "rs3EmitterIds": [
+    1785
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95608
+    ],
+    "female": [
+     95609,
+     95606,
+     95608
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Ranged (master cape) - emitter 1785",
+     "rs3EmitterId": 1785,
+     "rs3Triangles": 3,
+     "color": "#a84d0e",
+     "colorOverLife": true,
+     "endColor": "#672608",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-prayer-cape",
+   "name": "120 Prayer (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31272,
+   "rs3ItemName": "Prayer master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Prayer (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "wisp",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-magic-cape",
+   "name": "120 Magic (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31273,
+   "rs3ItemName": "Magic master cape",
+   "rs3EmitterIds": [
+    1778
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95610
+    ],
+    "female": [
+     95609,
+     95606,
+     95610
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Magic (master cape) - emitter 1778",
+     "rs3EmitterId": 1778,
+     "rs3Triangles": 3,
+     "color": "#091161",
+     "colorOverLife": true,
+     "endColor": "#050737",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-runecrafting-cape",
+   "name": "120 Runecrafting (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31274,
+   "rs3ItemName": "Runecrafting master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Runecrafting (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-construction-cape",
+   "name": "120 Construction (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31275,
+   "rs3ItemName": "Construction master cape",
+   "rs3EmitterIds": [
+    1784
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95600
+    ],
+    "female": [
+     95609,
+     95606,
+     95600
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Construction (master cape) - emitter 1784",
+     "rs3EmitterId": 1784,
+     "rs3Triangles": 3,
+     "color": "#b37c0f",
+     "colorOverLife": true,
+     "endColor": "#724202",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-constitution-cape",
+   "name": "120 Constitution (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31276,
+   "rs3ItemName": "Constitution master cape",
+   "rs3EmitterIds": [
+    1775
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95598
+    ],
+    "female": [
+     95609,
+     95606,
+     95598
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Constitution (master cape) - emitter 1775",
+     "rs3EmitterId": 1775,
+     "rs3Triangles": 3,
+     "color": "#891212",
+     "colorOverLife": true,
+     "endColor": "#5c0e0e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-agility-cape",
+   "name": "120 Agility (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31277,
+   "rs3ItemName": "Agility master cape",
+   "rs3EmitterIds": [
+    1775
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95598
+    ],
+    "female": [
+     95609,
+     95606,
+     95598
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Agility (master cape) - emitter 1775",
+     "rs3EmitterId": 1775,
+     "rs3Triangles": 3,
+     "color": "#891212",
+     "colorOverLife": true,
+     "endColor": "#5c0e0e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-herblore-cape",
+   "name": "120 Herblore (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31278,
+   "rs3ItemName": "Herblore master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Herblore (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-thieving-cape",
+   "name": "120 Thieving (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31279,
+   "rs3ItemName": "Thieving master cape",
+   "rs3EmitterIds": [
+    1782
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95607
+    ],
+    "female": [
+     95609,
+     95606,
+     95607
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Thieving (master cape) - emitter 1782",
+     "rs3EmitterId": 1782,
+     "rs3Triangles": 3,
+     "color": "#000000",
+     "colorOverLife": true,
+     "endColor": "#010100",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 215,
+     "size": 9.5,
+     "sizeJitter": 27,
+     "growthPct": 21,
+     "ratePerSec": 110,
+     "trailPerTile": 21,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.7,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-crafting-cape",
+   "name": "120 Crafting (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31280,
+   "rs3ItemName": "Crafting master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Crafting (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-fletching-cape",
+   "name": "120 Fletching (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31281,
+   "rs3ItemName": "Fletching master cape",
+   "rs3EmitterIds": [
+    1784
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95600
+    ],
+    "female": [
+     95609,
+     95606,
+     95600
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Fletching (master cape) - emitter 1784",
+     "rs3EmitterId": 1784,
+     "rs3Triangles": 3,
+     "color": "#b37c0f",
+     "colorOverLife": true,
+     "endColor": "#724202",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-slayer-cape",
+   "name": "120 Slayer (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31282,
+   "rs3ItemName": "Slayer master cape",
+   "rs3EmitterIds": [
+    1775
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95598
+    ],
+    "female": [
+     95609,
+     95606,
+     95598
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Slayer (master cape) - emitter 1775",
+     "rs3EmitterId": 1775,
+     "rs3Triangles": 3,
+     "color": "#891212",
+     "colorOverLife": true,
+     "endColor": "#5c0e0e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "wisp",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-hunter-cape",
+   "name": "120 Hunter (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31283,
+   "rs3ItemName": "Hunter master cape",
+   "rs3EmitterIds": [
+    1782
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95607
+    ],
+    "female": [
+     95609,
+     95606,
+     95607
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Hunter (master cape) - emitter 1782",
+     "rs3EmitterId": 1782,
+     "rs3Triangles": 3,
+     "color": "#000000",
+     "colorOverLife": true,
+     "endColor": "#010100",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 215,
+     "size": 9.5,
+     "sizeJitter": 27,
+     "growthPct": 21,
+     "ratePerSec": 110,
+     "trailPerTile": 21,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.7,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-divination-cape",
+   "name": "120 Divination (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31284,
+   "rs3ItemName": "Divination master cape",
+   "rs3EmitterIds": [
+    1776
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95604
+    ],
+    "female": [
+     95609,
+     95606,
+     95604
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Divination (master cape) - emitter 1776",
+     "rs3EmitterId": 1776,
+     "rs3Triangles": 3,
+     "color": "#086860",
+     "colorOverLife": true,
+     "endColor": "#03352d",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "wisp",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-mining-cape",
+   "name": "120 Mining (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31285,
+   "rs3ItemName": "Mining master cape",
+   "rs3EmitterIds": [
+    1777
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95599
+    ],
+    "female": [
+     95609,
+     95606,
+     95599
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Mining (master cape) - emitter 1777",
+     "rs3EmitterId": 1777,
+     "rs3Triangles": 3,
+     "color": "#649ca6",
+     "colorOverLife": true,
+     "endColor": "#277785",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-smithing-cape",
+   "name": "120 Smithing (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31286,
+   "rs3ItemName": "Smithing master cape",
+   "rs3EmitterIds": [
+    1784
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95600
+    ],
+    "female": [
+     95609,
+     95606,
+     95600
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Smithing (master cape) - emitter 1784",
+     "rs3EmitterId": 1784,
+     "rs3Triangles": 3,
+     "color": "#b37c0f",
+     "colorOverLife": true,
+     "endColor": "#724202",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-fishing-cape",
+   "name": "120 Fishing (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31287,
+   "rs3ItemName": "Fishing master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Fishing (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-cooking-cape",
+   "name": "120 Cooking (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31288,
+   "rs3ItemName": "Cooking master cape",
+   "rs3EmitterIds": [
+    1775
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95598
+    ],
+    "female": [
+     95609,
+     95606,
+     95598
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Cooking (master cape) - emitter 1775",
+     "rs3EmitterId": 1775,
+     "rs3Triangles": 3,
+     "color": "#891212",
+     "colorOverLife": true,
+     "endColor": "#5c0e0e",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-firemaking-cape",
+   "name": "120 Firemaking (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31289,
+   "rs3ItemName": "Firemaking master cape",
+   "rs3EmitterIds": [
+    1783
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95605
+    ],
+    "female": [
+     95609,
+     95606,
+     95605
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Firemaking (master cape) - emitter 1783",
+     "rs3EmitterId": 1783,
+     "rs3Triangles": 3,
+     "color": "#e8bf04",
+     "colorOverLife": true,
+     "endColor": "#c59e01",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-woodcutting-cape",
+   "name": "120 Woodcutting (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31290,
+   "rs3ItemName": "Woodcutting master cape",
+   "rs3EmitterIds": [
+    1781
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95601
+    ],
+    "female": [
+     95609,
+     95606,
+     95601
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Woodcutting (master cape) - emitter 1781",
+     "rs3EmitterId": 1781,
+     "rs3Triangles": 3,
+     "color": "#0c340c",
+     "colorOverLife": true,
+     "endColor": "#082905",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-farming-cape",
+   "name": "120 Farming (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31291,
+   "rs3ItemName": "Farming master cape",
+   "rs3EmitterIds": [
+    1780
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95603
+    ],
+    "female": [
+     95609,
+     95606,
+     95603
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Farming (master cape) - emitter 1780",
+     "rs3EmitterId": 1780,
+     "rs3Triangles": 3,
+     "color": "#7e9c46",
+     "colorOverLife": true,
+     "endColor": "#80a142",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-summoning-cape",
+   "name": "120 Summoning (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31292,
+   "rs3ItemName": "Summoning master cape",
+   "rs3EmitterIds": [
+    1784
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95600
+    ],
+    "female": [
+     95609,
+     95606,
+     95600
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Summoning (master cape) - emitter 1784",
+     "rs3EmitterId": 1784,
+     "rs3Triangles": 3,
+     "color": "#b37c0f",
+     "colorOverLife": true,
+     "endColor": "#724202",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-dungeoneering-cape",
+   "name": "120 Dungeoneering (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 19709,
+   "rs3ItemName": "Dungeoneering master cape",
+   "rs3EmitterIds": [
+    157,
+    158,
+    159
+   ],
+   "rs3Models": {
+    "male": [
+     59885,
+     95606
+    ],
+    "female": [
+     59885,
+     95606
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Dungeoneering (master cape) - emitter 157",
+     "rs3EmitterId": 157,
+     "rs3Triangles": 1,
+     "color": "#000000",
+     "colorOverLife": true,
+     "endColor": "#111111",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 175,
+     "size": 8.5,
+     "sizeJitter": 11,
+     "growthPct": 12,
+     "ratePerSec": 26,
+     "trailPerTile": 14,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.242,
+      0.039
+     ],
+     "velocitySpread": [
+      0.053,
+      0.001,
+      0.053
+     ],
+     "gravity": 0.29,
+     "drag": 1.7,
+     "turbulence": 0.0
+    },
+    {
+     "name": "120 Dungeoneering (master cape) - emitter 158",
+     "rs3EmitterId": 158,
+     "rs3Triangles": 2,
+     "color": "#111111",
+     "colorOverLife": true,
+     "endColor": "#222222",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 175,
+     "size": 7.5,
+     "sizeJitter": 12,
+     "growthPct": 13,
+     "ratePerSec": 51,
+     "trailPerTile": 17,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.227,
+      0.055
+     ],
+     "velocitySpread": [
+      0.052,
+      0.002,
+      0.052
+     ],
+     "gravity": 0.29,
+     "drag": 1.7,
+     "turbulence": 0.0
+    },
+    {
+     "name": "120 Dungeoneering (master cape) - emitter 159",
+     "rs3EmitterId": 159,
+     "rs3Triangles": 2,
+     "color": "#222222",
+     "colorOverLife": true,
+     "endColor": "#333333",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 175,
+     "size": 6.5,
+     "sizeJitter": 14,
+     "growthPct": 15,
+     "ratePerSec": 51,
+     "trailPerTile": 18,
+     "lifetime": 1.1,
+     "lifetimeJitter": 9,
+     "velocity": [
+      0.0,
+      0.234,
+      0.049
+     ],
+     "velocitySpread": [
+      0.052,
+      0.002,
+      0.052
+     ],
+     "gravity": 0.29,
+     "drag": 1.7,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-invention-cape",
+   "name": "120 Invention (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 36356,
+   "rs3ItemName": "Invention master cape",
+   "rs3EmitterIds": [
+    2901
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     110457
+    ],
+    "female": [
+     95609,
+     95606,
+     110457
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Invention (master cape) - emitter 2901",
+     "rs3EmitterId": 2901,
+     "rs3Triangles": 3,
+     "color": "#5087de",
+     "colorOverLife": true,
+     "endColor": "#277785",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "default",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-archaeology-cape",
+   "name": "120 Archaeology (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 49401,
+   "rs3ItemName": "Archaeology master cape",
+   "rs3EmitterIds": [
+    1782
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     95607
+    ],
+    "female": [
+     95609,
+     95606,
+     95607
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Archaeology (master cape) - emitter 1782",
+     "rs3EmitterId": 1782,
+     "rs3Triangles": 3,
+     "color": "#000000",
+     "colorOverLife": true,
+     "endColor": "#010100",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "smoke",
+     "blendMode": "alpha",
+     "opacity": 215,
+     "size": 9.5,
+     "sizeJitter": 27,
+     "growthPct": 21,
+     "ratePerSec": 110,
+     "trailPerTile": 21,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.7,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-120-necromancy-cape",
+   "name": "120 Necromancy (master cape)",
+   "category": "RS3 Cape",
+   "rs3ItemId": 55208,
+   "rs3ItemName": "Necromancy master cape",
+   "rs3EmitterIds": [
+    4302
+   ],
+   "rs3Models": {
+    "male": [
+     95609,
+     95606,
+     127020
+    ],
+    "female": [
+     95609,
+     95606,
+     127020
+    ]
+   },
+   "layers": [
+    {
+     "name": "120 Necromancy (master cape) - emitter 4302",
+     "rs3EmitterId": 4302,
+     "rs3Triangles": 3,
+     "color": "#801aff",
+     "colorOverLife": true,
+     "endColor": "#6600cc",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "wisp",
+     "blendMode": "additive",
+     "opacity": 175,
+     "size": 8.0,
+     "sizeJitter": 40,
+     "growthPct": 25,
+     "ratePerSec": 110,
+     "trailPerTile": 22,
+     "lifetime": 0.78,
+     "lifetimeJitter": 3,
+     "velocity": [
+      0.0,
+      0.149,
+      0.081
+     ],
+     "velocitySpread": [
+      0.097,
+      0.118,
+      0.097
+     ],
+     "gravity": 0.38,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-tokhaar-kal-ket",
+   "name": "TokHaar-Kal-Ket",
+   "category": "RS3 Cape",
+   "rs3ItemId": 23639,
+   "rs3ItemName": "TokHaar-Kal-Ket",
+   "rs3EmitterIds": [
+    705
+   ],
+   "rs3Models": {
+    "male": [
+     71641,
+     96468
+    ],
+    "female": [
+     62582,
+     96471
+    ]
+   },
+   "layers": [
+    {
+     "name": "TokHaar-Kal-Ket - emitter 705",
+     "rs3EmitterId": 705,
+     "rs3Triangles": 1,
+     "color": "#ff3333",
+     "colorOverLife": true,
+     "endColor": "#ff9933",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "flame",
+     "blendMode": "additive",
+     "opacity": 255,
+     "size": 11.5,
+     "sizeJitter": 47,
+     "growthPct": 9,
+     "ratePerSec": 96,
+     "trailPerTile": 18,
+     "lifetime": 0.6,
+     "lifetimeJitter": 33,
+     "velocity": [
+      0.0,
+      -0.35,
+      0.03
+     ],
+     "velocitySpread": [
+      0.05,
+      0.0,
+      0.05
+     ],
+     "gravity": -0.3,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-tokhaar-kal-xil",
+   "name": "TokHaar-Kal-Xil",
+   "category": "RS3 Cape",
+   "rs3ItemId": 31610,
+   "rs3ItemName": "TokHaar-Kal-Xil",
+   "rs3EmitterIds": [
+    1839
+   ],
+   "rs3Models": {
+    "male": [
+     130523,
+     96469
+    ],
+    "female": [
+     130544,
+     96472
+    ]
+   },
+   "layers": [
+    {
+     "name": "TokHaar-Kal-Xil - emitter 1839",
+     "rs3EmitterId": 1839,
+     "rs3Triangles": 1,
+     "color": "#58fc3a",
+     "colorOverLife": true,
+     "endColor": "#c5fa28",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "flame",
+     "blendMode": "additive",
+     "opacity": 255,
+     "size": 11.5,
+     "sizeJitter": 47,
+     "growthPct": 9,
+     "ratePerSec": 96,
+     "trailPerTile": 18,
+     "lifetime": 0.6,
+     "lifetimeJitter": 33,
+     "velocity": [
+      0.0,
+      -0.35,
+      0.03
+     ],
+     "velocitySpread": [
+      0.05,
+      0.0,
+      0.05
+     ],
+     "gravity": -0.3,
+     "drag": 1.2,
+     "turbulence": 0.0
+    }
+   ]
+  },
+  {
+   "id": "rs3-igneous-kal-zuk",
+   "name": "Igneous Kal-Zuk",
+   "category": "RS3 Cape",
+   "rs3ItemId": 52504,
+   "rs3ItemName": "Igneous Kal-Zuk",
+   "rs3EmitterIds": [
+    1287
+   ],
+   "rs3Models": {
+    "male": [
+     124254
+    ],
+    "female": [
+     145406
+    ]
+   },
+   "layers": [
+    {
+     "name": "Igneous Kal-Zuk - emitter 1287",
+     "rs3EmitterId": 1287,
+     "rs3Triangles": 1,
+     "color": "#4a4726",
+     "colorOverLife": true,
+     "endColor": "#736f5c",
+     "fadeStartPct": 0,
+     "renderMode": "billboard",
+     "shape": "ember",
+     "blendMode": "additive",
+     "opacity": 255,
+     "size": 5.5,
+     "sizeJitter": 43,
+     "growthPct": 36,
+     "ratePerSec": 160,
+     "trailPerTile": 24,
+     "lifetime": 0.42,
+     "lifetimeJitter": 19,
+     "velocity": [
+      0.0,
+      0.204,
+      0.1
+     ],
+     "velocitySpread": [
+      0.14,
+      0.2,
+      0.14
+     ],
+     "gravity": 0.29,
+     "drag": 2.07,
+     "turbulence": 0.0
+    }
+   ]
+  }
+ ]
+}

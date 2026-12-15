@@ -1,6 +1,8 @@
 import { Model } from "../../model/Model";
 import { GearVisualRegistry } from "../../../custom/items/GearVisualRegistry";
 import { ModelData } from "../../model/ModelData";
+import { getProfilesForItem, hasAnyProfiles, hasItemProfiles } from "../../../custom/particles/particleRegistry";
+import { resolveParticleEmitters, type ParticleMergeSource } from "../../../render/particles/ParticleEmitterSampler";
 import { ModelLoader } from "../../model/ModelLoader";
 import { TextureLoader } from "../../texture/TextureLoader";
 import { IdkTypeLoader } from "../idktype/IdkTypeLoader";
@@ -118,6 +120,8 @@ export class PlayerModelLoader {
         const modelRenderLayers: (number | null)[] = [];
         const modelCompositionSlots: number[] = [];
         const capeModels = new Set<number>();
+        // Worn-item models that carry particle emitters (only when any profile is live).
+        const particleSources: ParticleMergeSource[] | undefined = hasAnyProfiles() ? [] : undefined;
         const colors = Array.isArray(appearance.colors) ? appearance.colors : [];
 
         // Body parts 0..6 per Idk: 0 head, 1 jaw, 2 torso, 3 arms, 4 hands, 5 legs, 6 feet
@@ -200,6 +204,9 @@ export class PlayerModelLoader {
                     if (extraCompositionSlots?.[objIndex] === CAPE_COMPOSITION_SLOT) {
                         capeModels.add(modelDatas.length);
                     }
+                    if (particleSources && hasItemProfiles(obj.id)) {
+                        particleSources.push({ model: md, itemId: obj.id, modelId: id });
+                    }
                     modelDatas.push(md);
                     modelCompositionSlots.push(extraCompositionSlots?.[objIndex] ?? 12);
                     modelRenderLayers.push(renderLayer);
@@ -223,7 +230,14 @@ export class PlayerModelLoader {
             .map((model, i) => ({ model, slot: modelCompositionSlots[i] }))
             .sort((a, b) => a.slot - b.slot)
             .map(({ model }) => model);
-        const merged = ModelData.merge(modelDatas, modelDatas.length, vertexOrder);
+        const vertexMaps = particleSources?.length ? new Map<ModelData, Int32Array>() : undefined;
+        const merged = ModelData.merge(modelDatas, modelDatas.length, vertexOrder, vertexMaps);
+        if (vertexMaps && particleSources) {
+            const gender = appearance.gender === (1 as any) ? 1 : 0;
+            merged.particleEmitters = resolveParticleEmitters(merged, particleSources, vertexMaps, (itemId) =>
+                getProfilesForItem(itemId, gender),
+            );
+        }
         // PlayerComposition body color recolors (hair/torso/legs/feet/skin) run on the merged
         // model, as in PlayerComposition.getModel, so worn items' bare skin (the default skin
         // colour 4550, e.g. a woven top's arms) takes the player's chosen colours too.

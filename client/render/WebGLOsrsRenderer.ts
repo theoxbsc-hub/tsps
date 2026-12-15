@@ -201,6 +201,10 @@ import {
 import { KNOWN_WATER_TEXTURE_IDS } from "./water/WaterTextureIds";
 
 import * as render from "./render";
+import { playerFootprint } from "../game/scene/ActorFootprint";
+import { PlayerParticleEmission, type EmitterPlacement } from "./particles/ParticleEmitterSampler";
+import { DEFAULT_PARTICLE_SETTINGS } from "./particles/ParticleSystem";
+import { WebGLParticleRenderer } from "./particles/WebGLParticleRenderer";
 import { getCameraViewportRect } from "./render/viewportRect";
 import { getPerformancePolicy, type PerformancePolicy } from "../game/performance/PerformancePolicy";
 import { RENDER_CONSTANTS, TextureFilterMode, HD_AUTO_FOG_DEPTH_FACTOR } from "./render/constants";
@@ -550,6 +554,71 @@ export class WebGLOsrsRenderer extends GameRenderer<WebGLMapSquare> {
     public disposeSkyboxes(): void {
         this.skyboxRenderer?.dispose();
         this.skyboxRenderer = undefined;
+    }
+
+    private particleRenderer?: WebGLParticleRenderer;
+    private readonly particleEmission = new PlayerParticleEmission();
+    private readonly particlePlacement: EmitterPlacement = {
+        x: 0, z: 0, rotation: 0, groundY: 0, modelYOffset: 0, elevation: 0,
+    };
+
+    /**
+     * Vertex-pinned player particles, once per frame after the transparent player pass: steps the
+     * simulation, emits from the players the opaque pass recorded, then draws depth tested.
+     */
+    public renderParticles(
+        camera: { viewMatrix: unknown; projectionMatrix: unknown },
+        deltaTimeMs: number,
+    ): void {
+        const sources = this.playerRenderer.particleSources;
+        // Item Particles plugin, read live: off clears everything and skips emit and draw.
+        const settings = this.osrsClient.clientPlugins?.particleSettings?.() ?? DEFAULT_PARTICLE_SETTINGS;
+        if (!settings.enabled) {
+            if (this.particleRenderer && this.particleRenderer.system.count > 0) {
+                this.particleRenderer.system.clear();
+                this.particleEmission.clear();
+            }
+            sources.clear();
+            return;
+        }
+        if (!this.particleRenderer && sources.size === 0) return;
+        const particles = (this.particleRenderer ??= new WebGLParticleRenderer(this.app));
+        const system = particles.system;
+        const dt = Number.isFinite(deltaTimeMs) ? Math.max(0, deltaTimeMs) / 1000 : 0;
+        system.step(dt);
+        const pe = this.osrsClient.playerEcs;
+        const placement = this.particlePlacement;
+        const localServerId = this.osrsClient.controlledPlayerServerId | 0;
+        for (const [pid, source] of sources) {
+            // Players aboard a world entity are drawn in deck space (skipped for now).
+            if ((pe.getWorldViewId?.(pid) ?? -1) >= 0) continue;
+            const serverId = pe.getServerIdForIndex(pid);
+            if (serverId === undefined) continue;
+            if (!(serverId === localServerId ? settings.showSelf : settings.showOtherPlayers)) continue;
+            placement.x = pe.getX(pid) | 0;
+            placement.z = pe.getY(pid) | 0;
+            // Same rotation PlayerRenderer.addPlayerRenderData packs for player.vert.glsl.
+            placement.rotation = (pe.getRotation(pid) + ((this as any).playerRotationBiasUnits ?? 0)) & 2047;
+            placement.groundY = this.getMinTileHeightInRadius(
+                placement.x / 128,
+                placement.z / 128,
+                pe.getLevel(pid) | 0,
+                playerFootprint(pe, pid),
+            );
+            placement.modelYOffset = this.playerYOffset;
+            placement.elevation = 0;
+            this.particleEmission.emit(system, serverId, source, placement, dt, settings.qualityScale);
+        }
+        sources.clear();
+        this.particleEmission.finishFrame(system);
+        particles.draw(camera.viewMatrix as Float32Array, camera.projectionMatrix as Float32Array);
+    }
+
+    public disposeParticles(): void {
+        this.particleRenderer?.dispose();
+        this.particleRenderer = undefined;
+        this.particleEmission.clear();
+        this.playerRenderer?.particleSources.clear();
     }
     public tileTextOverlay?: TileTextOverlay;
     public tileMarkerOverlay?: TileMarkerOverlay;

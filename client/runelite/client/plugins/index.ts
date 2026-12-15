@@ -30,6 +30,7 @@ import { TouchControlsPlugin } from "../../../game/plugins/touchcontrols/TouchCo
 import { GameFrame317Plugin } from "../../../game/plugins/gameframe317/GameFrame317Plugin";
 import { PortraitModePlugin } from "../../../game/plugins/portraitmode/PortraitModePlugin";
 import { GpuPlugin } from "../../../game/plugins/gpu/GpuPlugin";
+import { ParticlesPlugin } from "../../../game/plugins/particles/ParticlesPlugin";
 import { PerformancePlugin } from "../../../game/performance/PerformancePlugin";
 import { ShaderFxPlugin } from "../../../game/plugins/shaderfx/ShaderFxPlugin";
 import { GroundItemsConfig } from "../../../game/plugins/grounditems/GroundItemsConfig";
@@ -144,6 +145,7 @@ export const CORE_PLUGINS: ReadonlyArray<PluginClass> = [
     PuzzleSolverPlugin,
     StretchedModePlugin,
     GpuPlugin,
+    ParticlesPlugin,
     PerformancePlugin,
     DistantWorldPlugin,
     ShaderFxPlugin,

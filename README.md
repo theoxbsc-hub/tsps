@@ -31,6 +31,8 @@ If setup is interrupted, run `npm run setup` again.
 
 Running several branches at once, one worktree each on its own ports: see [docs/worktrees.md](docs/worktrees.md).
 
+Item particle effects and the 3D Particle Studio: see [PARTICLES.md](PARTICLES.md).
+
 ### Local world settings
 
 Create `server/data/definitions/world.local.json` with the settings you want to override from

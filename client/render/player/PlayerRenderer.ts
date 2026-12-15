@@ -23,6 +23,7 @@ import { prepareTriangleCorners } from "../buffer/MapTriangleCorners";
 import { ACTOR_AUTHORED_MATERIAL_OFFSET, ACTOR_VERTEX_STRIDE, buildActorNormalData } from "../buffer/ActorNormals";
 import { LabelPose, LabelRig, POSE_FLOATS_PER_LABEL, needsWholeNumberPose } from "./LabelPose";
 import { WebGLMapSquare } from "../WebGLMapSquare";
+import { computeEmitterLocalPoints, type PlayerParticleSource } from "../particles/ParticleEmitterSampler";
 import type { WebGLOsrsRenderer } from "../WebGLOsrsRenderer";
 
 /**
@@ -87,6 +88,8 @@ type PlayerGpuGeometry = {
     bytes: number;
     opaque?: PlayerGpuPass;
     alpha?: PlayerGpuPass;
+    /** CPU-posed particle emitter points (model space), carried over from the geomCache entry. */
+    particleLocal?: Float32Array[];
 };
 
 type PlayerGpuPose = { geometry: PlayerGpuGeometry; row: number; matrices: Float32Array };
@@ -347,9 +350,36 @@ export class PlayerRenderer {
     private static readonly GEOM_CACHE_MAX_ENTRIES = 384;
     private geomCache: Map<
         string,
-        { verts: Uint8Array; inds: Int32Array; vertsA: Uint8Array; indsA: Int32Array; logicalHeight: number }
+        {
+            verts: Uint8Array;
+            inds: Int32Array;
+            vertsA: Uint8Array;
+            indsA: Int32Array;
+            logicalHeight: number;
+            /** CPU-posed particle emitter points (model space); see ParticleEmitterSampler. */
+            particleLocal?: Float32Array[];
+        }
     > = new Map();
     private playerGpuGeometryCache: Map<string, PlayerGpuGeometry> = new Map();
+    /**
+     * Players drawn this frame whose model has particle emitters (ECS index -> pose source).
+     * Filled by the opaque pass, consumed (and cleared) once per frame by WebGLParticleRenderer.
+     */
+    readonly particleSources = new Map<number, PlayerParticleSource>();
+
+    private recordParticleSource(pid: number, baseModel: Model | undefined, matrices: Float32Array | undefined, geometryKey: string): void {
+        const emitters = baseModel?.particleEmitters;
+        if (!baseModel || !emitters || emitters.length === 0) return;
+        this.particleSources.set(pid | 0, {
+            emitters,
+            restModel: baseModel,
+            matrices,
+            // Kept on the geometry entries themselves, so they live and die with that geometry.
+            localPoints: matrices
+                ? undefined
+                : (this.playerGpuGeometryCache.get(geometryKey)?.particleLocal ?? this.geomCache.get(geometryKey)?.particleLocal),
+        });
+    }
     private playerGpuGeometryBytes = 0;
     /** ~1,600 frames at the ~40 KB a player frame measures; a crowd of ~25 fits. */
     private static readonly GPU_GEOMETRY_BUDGET_BYTES = 64 * 1024 * 1024;
@@ -486,6 +516,7 @@ export class PlayerRenderer {
                 r.playerProgramOpaque ?? r.playerProgram,
             ),
             alpha: this.createPlayerGpuPass(cached.vertsA, cached.indsA, r.playerProgram),
+            particleLocal: cached.particleLocal,
         };
         this.addPlayerGpuGeometry(geometry);
         return geometry;
@@ -1632,6 +1663,10 @@ export class PlayerRenderer {
         } catch {}
         model.calculateBoundsCylinder();
         r.osrsClient.playerEcs.setAnimatedHeight(pid, model.height);
+        const particleLocal: Float32Array[] | undefined =
+            cacheKey && baseModel?.particleEmitters?.length
+                ? computeEmitterLocalPoints(baseModel.particleEmitters, baseModel, model)
+                : undefined;
         const textureLoader = this.renderer.osrsClient.textureLoader;
         const textureIdIndexMap =
             (this.renderer as any).textureIdIndexMap ?? new Map<number, number>();
@@ -1858,6 +1893,7 @@ export class PlayerRenderer {
                     inds: cacheOpaqueInds,
                     vertsA: cacheAlphaVerts,
                     indsA: cacheAlphaInds,
+                    particleLocal,
                 });
                 while (this.geomCache.size > PlayerRenderer.GEOM_CACHE_MAX_ENTRIES) {
                     const oldest = this.geomCache.keys().next().value as string | undefined;
@@ -2500,6 +2536,7 @@ export class PlayerRenderer {
                     if (this.canBatchPlayer(inst.pid, playerEcs)) {
                         if (gpuGeometry?.logicalHeight !== undefined) playerEcs.setAnimatedHeight(inst.pid, gpuGeometry.logicalHeight);
                         this.framePlayerAlphaCounts.set(inst.pid | 0, counts.countAlpha | 0);
+                        this.recordParticleSource(inst.pid, baseRec.baseModel, posed?.matrices, batchKey);
                     }
                 }
                 if ((counts.countOpaque | 0) > 0) {
@@ -2546,6 +2583,7 @@ export class PlayerRenderer {
                     group.interpolation,
                 );
                 this.framePlayerAlphaCounts.set(inst.pid | 0, counts.countAlpha | 0);
+                this.recordParticleSource(inst.pid, baseRec.baseModel, undefined, batchKey);
 
                 // Per-player WorldView: apply deck height + bobbing transform
                 // inst.pid is the ECS index directly (from playerIndices)

@@ -303,6 +303,7 @@ export async function cleanUp(host: WebGLOsrsRendererHost, ): Promise<void> {
         host.osrsClient.workerPool.resetLoader(host.dataLoader);
 
         host.disposeSkyboxes();
+        host.disposeParticles?.();
         host.quadArray?.delete();
         host.quadArray = undefined;
 

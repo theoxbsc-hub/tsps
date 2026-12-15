@@ -11,6 +11,7 @@ import type { TextureLoader } from "../../../rs/texture/TextureLoader";
 import { buildActorNormalData } from "../../buffer/ActorNormals";
 import { SceneBuffer, getModelFacesFiltered } from "../../buffer/SceneBuffer";
 import { LabelPose, LabelRig, needsWholeNumberPose } from "../../player/LabelPose";
+import { computeEmitterLocalPoints } from "../../particles/ParticleEmitterSampler";
 
 /**
  * CPU-posed player geometry for the WebGPU backend.
@@ -41,6 +42,10 @@ export interface PosedActorGeometry {
     poseKey?: string;
     bounds?: ActorBounds;
     logicalHeight?: number;
+    /** The merged base model, when it carries particle emitters. */
+    particleBase?: Model;
+    /** CPU poses: posed model-space emitter points (computeEmitterLocalPoints). */
+    particleLocal?: Float32Array[];
 }
 
 /** One unshared face corner per label: shared by player and NPC rest meshes. */
@@ -196,7 +201,15 @@ export class PlayerPoseGeometry {
         if (allowGpu) {
             const matrices = this.poseFor(key, base, { seqId, frameIdx, interpolation, overlaySeqId, overlayFrameIdx });
             const rest = matrices ? this.restMeshFor(appKey, base.baseModel) : undefined;
-            if (rest && matrices) return { ...rest, matrices, poseKey: key, logicalHeight: this.rigFor(base.baseModel)!.height(matrices) };
+            if (rest && matrices) {
+                return {
+                    ...rest,
+                    matrices,
+                    poseKey: key,
+                    logicalHeight: this.rigFor(base.baseModel)!.height(matrices),
+                    particleBase: base.baseModel.particleEmitters?.length ? base.baseModel : undefined,
+                };
+            }
         }
 
         const cached = this.geomCache.get(key);
@@ -435,7 +448,10 @@ export class PlayerPoseGeometry {
             const alphaIndices = new Int32Array(this.alphaSceneBuf.indices);
 
             model.calculateBoundsCylinder();
+            const emitters = baseModel.particleEmitters;
             return [{
+                particleBase: emitters?.length ? baseModel : undefined,
+                particleLocal: emitters?.length ? computeEmitterLocalPoints(emitters, baseModel, model) : undefined,
                 gearTextureIds: getModelGearTextures(model.faceTextures),
                 logicalHeight: model.height,
                 key: "",

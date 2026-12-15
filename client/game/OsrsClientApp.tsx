@@ -49,6 +49,7 @@ import { RenderDataWorkerPool } from "./worker/RenderDataWorkerPool";
 
 // A tool page, loaded only when the URL asks for it (?cache=1), so the game bundle is untouched.
 const CacheEditor = lazy(() => import("../custom/cache-editor/CacheEditor").then((module) => ({ default: module.CacheEditor })));
+const ParticleStudio = lazy(() => import("../custom/particles/ParticleStudio").then((module) => ({ default: module.ParticleStudio })));
 
 registerSerializer(renderDataLoaderSerializer);
 
@@ -717,7 +718,10 @@ function OsrsClientApp() {
     // The editor is an overlay, not a replacement: the client only finishes loading its cache once
     // GameContainer has rendered, so hiding the game behind an early return leaves every preview
     // waiting for loaders that never arrive.
-    const cacheEditor = new URLSearchParams(window.location.search).get("cache") === "1";
+    const searchParams = new URLSearchParams(window.location.search);
+    const cacheEditor = searchParams.get("cache") === "1";
+    // Particle Studio, the item particle editor (?particles=1).
+    const particleStudio = searchParams.get("particles") === "1";
 
     return (
         <div className={appClassName}>
@@ -727,6 +731,11 @@ function OsrsClientApp() {
             {cacheEditor ? (
                 <Suspense fallback={null}>
                     <CacheEditor client={osrsClient} />
+                </Suspense>
+            ) : null}
+            {particleStudio ? (
+                <Suspense fallback={null}>
+                    <ParticleStudio client={osrsClient} />
                 </Suspense>
             ) : null}
         </div>
